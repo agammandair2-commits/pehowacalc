@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Agam Properties - Plot Deal Calculator</title>
+
+  <meta name="theme-color" content="#1f4fd6" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Plot Calc" />
+  <meta name="description" content="Agam Properties Plot Deal Calculator" />
+
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#172033;
+      --muted:#5f6b85;
+      --line:#dbe3f0;
+      --accent:#1f4fd6;
+      --accent-dark:#163ca5;
+      --success:#0f9d58;
+      --warn:#c2410c;
+    }
+
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+    html,body{
+      margin:0;
+      padding:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#eef3fb 0%, #f8fbff 100%);
+      color:var(--text);
+      min-height:100%;
+    }
+
+    body{overflow-x:hidden}
+
+    .wrap{
+      max-width:980px;
+      margin:24px auto;
+      padding:16px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 12px 30px rgba(10,30,80,.08);
+    }
+
+    .head{
+      background:linear-gradient(135deg,var(--accent) 0%, var(--accent-dark) 100%);
+      color:#fff;
+      padding:24px;
+    }
+
+    .brand{
+      font-size:13px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:1px;
+      opacity:.95;
+      margin-bottom:8px;
+    }
+
+    .head h1{
+      margin:0 0 8px;
+      font-size:28px;
+    }
+
+    .head p{
+      margin:0;
+      font-size:15px;
+      opacity:.95;
+      line-height:1.5;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+      padding:24px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .field label{
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .field input{
+      width:100%;
+      padding:14px;
+      min-height:48px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      font-size:16px;
+      outline:none;
+      background:#fff;
+      appearance:none;
+      -webkit-appearance:none;
+    }
+
+    .field input:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(31,79,214,.12);
+    }
+
+    .field input[readonly]{
+      background:#f3f7ff;
+      font-weight:700;
+      color:#31405f;
+    }
+
+    .actions{
+      padding:0 24px 24px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+
+    button{
+      border:none;
+      padding:13px 18px;
+      border-radius:12px;
+      font-size:15px;
+      font-weight:700;
+      cursor:pointer;
+      min-height:46px;
+    }
+
+    .primary{
+      background:var(--accent);
+      color:#fff;
+    }
+
+    .secondary{
+      background:#eaf0ff;
+      color:var(--accent);
+    }
+
+    .results{
+      padding:0 24px 24px;
+    }
+
+    .result-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:16px;
+    }
+
+    .box{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:16px;
+      background:#fbfdff;
+    }
+
+    .box .title{
+      font-size:13px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.4px;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+
+    .box .value{
+      font-size:28px;
+      font-weight:800;
+      line-height:1.2;
+      word-break:break-word;
+    }
+
+    .summary{
+      margin-top:18px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:18px;
+      background:#f8fbff;
+    }
+
+    .summary h3{
+      margin:0 0 12px;
+      font-size:18px;
+    }
+
+    .summary p{
+      margin:8px 0;
+      font-size:15px;
+      line-height:1.5;
+    }
+
+    .note{
+      margin-top:14px;
+      padding:14px 16px;
+      border-radius:14px;
+      background:#eef6ff;
+      border:1px solid #bdd4ff;
+      color:#1e3a8a;
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .note.success{
+      background:#edf9f1;
+      border-color:#bde6cb;
+      color:#166534;
+    }
+
+    .note.warn{
+      background:#fff7ed;
+      border-color:#fdba74;
+      color:#9a3412;
+    }
+
+    .foot{
+      padding:0 24px 24px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+
+
+    .table-wrap{
+      margin-top:18px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      overflow:auto;
+      background:#fff;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:900px;
+    }
+
+    th,td{
+      padding:12px 10px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      font-size:14px;
+      white-space:nowrap;
+    }
+
+    th{
+      background:#f7faff;
+      color:#31405f;
+      font-size:13px;
+      text-transform:uppercase;
+      letter-spacing:.3px;
+    }
+
+    .section-title{
+      margin:20px 0 10px;
+      font-size:18px;
+      font-weight:800;
+    }
+
+    .small-btn{
+      padding:8px 12px;
+      min-height:36px;
+      font-size:13px;
+      border-radius:10px;
+    }
+
+    @media (max-width:700px){
+      .grid,.result-grid{
+        grid-template-columns:1fr;
+      }
+      .wrap{
+        margin:0 auto;
+        padding:10px;
+      }
+      .head{
+        padding:20px;
+      }
+      .head h1{
+        font-size:24px;
+      }
+      .box .value{
+        font-size:24px;
+      }
+      .actions{
+        flex-direction:column;
+      }
+      .actions button{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <div class="brand">Agam Properties</div>
+        <h1>Plot Deal Calculator</h1>
+        <p>Enter plot number and it auto-picks area and dimension. Then it calculates Construction Cost rate, total amount, cheque1 amount, Construction Cost amount, and 10% of cheque1. You can also save deal records and export them to Excel.</p>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="plotNo">Plot No.</label>
+          <input id="plotNo" type="number" placeholder="Example: 51" />
+        </div>
+
+        <div class="field">
+          <label for="dimension">Dimension (Auto)</label>
+          <input id="dimension" type="text" readonly placeholder="Auto picked from plot number" />
+        </div>
+
+        <div class="field">
+          <label for="area">Plot Area (Sq. Yd.)</label>
+          <input id="area" type="number" step="0.001" placeholder="Auto filled from plot number" />
+        </div>
+
+        <div class="field">
+          <label for="dealRate">Total Expense per Sq. Yd. (₹)</label>
+          <input id="dealRate" type="number" step="0.01" placeholder="Example: 34000" />
+        </div>
+
+        <div class="field">
+          <label for="chequeRate">Cheque1 Rate per Sq. Yd. (₹)</label>
+          <input id="chequeRate" type="number" step="0.01" placeholder="Example: 18000" />
+        </div>
+
+        <div class="field">
+          <label for="bpRate">Construction Cost per Sq. Yd. (Auto)</label>
+          <input id="bpRate" type="text" readonly placeholder="Auto calculated" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="calculate()">Calculate</button>
+        <button class="secondary" onclick="fillExample()">Load Example</button>
+        <button class="secondary" onclick="resetForm()">Clear</button>
+        <button class="secondary" onclick="saveDealRecord()">Save Data</button>
+        <button class="secondary" onclick="exportDealsToExcel()">Export to Excel</button>
+        <button class="secondary" onclick="clearSavedDeals()">Clear Saved Data</button>
+      </div>
+
+      <div class="results">
+        <div class="result-grid">
+          <div class="box">
+            <div class="title">Total Deal Amount</div>
+            <div class="value" id="totalAmount">₹0</div>
+          </div>
+
+          <div class="box">
+            <div class="title">Cheque1 Amount</div>
+            <div class="value" id="chequeAmount">₹0</div>
+          </div>
+
+          <div class="box">
+            <div class="title">Construction Cost Amount</div>
+            <div class="value" id="bpAmount">₹0</div>
+          </div>
+
+          <div class="box">
+            <div class="title">10% of Cheque1</div>
+            <div class="value" id="tenPercentCheque">₹0</div>
+          </div>
+        </div>
+
+        <div class="summary">
+          <h3>Deal Summary</h3>
+          <p id="summaryPlot">Plot No.: —</p>
+          <p id="summaryDimension">Dimension: —</p>
+          <p id="summaryArea">Area: —</p>
+          <p id="summaryRates">Rates: —</p>
+          <p id="summaryCheck">Construction Cost Calculation: —</p>
+          <div class="note" id="noteBox">Enter values and Construction Cost will auto-calculate from Total Expense - Cheque1 Rate.</div>
+        </div>
+      </div>
+
+
+
+      <div class="results">
+        <div class="section-title">Saved Deals</div>
+        <div class="table-wrap">
+          <table id="savedDealsTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Plot No.</th>
+                <th>Dimension</th>
+                <th>Area</th>
+                <th>Total Expense</th>
+                <th>Cheque1</th>
+                <th>Construction Cost</th>
+                <th>Total Amount</th>
+                <th>Cheque1 Amount</th>
+                <th>Construction Cost Amount</th>
+                <th>10% Cheque1</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="savedDealsBody">
+              <tr><td colspan="12" style="text-align:center;color:#5f6b85">No saved deals yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="foot">
+        Formula used: Amount = Plot Area × Rate per Sq. Yd. | Construction Cost = Total Expense − Cheque1 Rate
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    const ids = ["plotNo","dimension","area","dealRate","chequeRate"];
+    const SAVED_DEALS_KEY = "agamPlotDeals";
+
+    const plotData = [
+      { start: 1, end: 15, dimension: "8.047 x 18.000", area: 173.234 },
+      { start: 16, end: 16, dimension: "8.047 x VARIES", area: 151.478 },
+      { start: 17, end: 46, dimension: "8.176 x 18.345", area: 179.385 },
+      { start: 47, end: 60, dimension: "9.036 x 16.533", area: 178.672 },
+      { start: 61, end: 76, dimension: "9.238 x 16.120", area: 178.103 },
+      { start: 77, end: 96, dimension: "9.036 x 16.533", area: 178.672 },
+      { start: 97, end: 117, dimension: "8.136 x 17.640", area: 171.647 },
+      { start: 118, end: 129, dimension: "8.330 x 18.000", area: 179.327 },
+      { start: 130, end: 136, dimension: "8.621 x 17.112", area: 176.435 },
+      { start: 137, end: 142, dimension: "6.824 x 21.793", area: 177.862 },
+      { start: 143, end: 154, dimension: "8.330 x 18.000", area: 179.327 },
+      { start: 155, end: 163, dimension: "7.767 x 18.000", area: 167.207 },
+      { start: 164, end: 175, dimension: "7.598 x 18.000", area: 163.568 },
+      { start: 176, end: 182, dimension: "7.798 x 18.000", area: 167.874 }
+    ];
+
+    function formatCurrency(num){
+      if (!isFinite(num)) return "₹0";
+      return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2
+      }).format(num);
+    }
+
+    function getNum(id){
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function saveData(){
+      const data = {};
+      ids.forEach(id => data[id] = document.getElementById(id).value);
+      localStorage.setItem("agamPlotCalc", JSON.stringify(data));
+    }
+
+    function loadData(){
+      const raw = localStorage.getItem("agamPlotCalc");
+      if(!raw) return;
+      try{
+        const data = JSON.parse(raw);
+        ids.forEach(id => {
+          if(data[id] !== undefined){
+            document.getElementById(id).value = data[id];
+          }
+        });
+      }catch(e){}
+    }
+
+    function findPlotDetails(plotNo){
+      for (const row of plotData){
+        if (plotNo >= row.start && plotNo <= row.end){
+          return row;
+        }
+      }
+      return null;
+    }
+
+    function autoFillPlotDetails(){
+      const plotNo = parseInt(document.getElementById("plotNo").value, 10);
+      const areaInput = document.getElementById("area");
+      const dimInput = document.getElementById("dimension");
+      const noteBox = document.getElementById("noteBox");
+
+      if (!plotNo){
+        dimInput.value = "";
+        areaInput.value = "";
+        noteBox.textContent = "Enter values and Construction Cost will auto-calculate from Total Expense - Cheque1 Rate.";
+        noteBox.className = "note";
+        return;
+      }
+
+      const details = findPlotDetails(plotNo);
+
+      if (details){
+        dimInput.value = details.dimension;
+        areaInput.value = details.area;
+        noteBox.textContent = "Plot details picked automatically from plot number.";
+        noteBox.className = "note success";
+      } else {
+        dimInput.value = "";
+        areaInput.value = "";
+        noteBox.textContent = "Plot number not found in saved range list.";
+        noteBox.className = "note warn";
+      }
+    }
+
+    function calculate(){
+      const plotNo = document.getElementById("plotNo").value.trim() || "—";
+      const dimension = document.getElementById("dimension").value.trim() || "—";
+      const area = getNum("area");
+      const dealRate = getNum("dealRate");
+      const chequeRate = getNum("chequeRate");
+
+      let bpRate = dealRate - chequeRate;
+      if (bpRate < 0) bpRate = 0;
+
+      const totalAmount = area * dealRate;
+      const chequeAmount = area * chequeRate;
+      const bpAmount = area * bpRate;
+      const tenPercentCheque = chequeAmount * 0.10;
+
+      document.getElementById("bpRate").value = bpRate ? bpRate.toFixed(2).replace(/\.00$/,"") : "0";
+
+      document.getElementById("totalAmount").textContent = formatCurrency(totalAmount);
+      document.getElementById("chequeAmount").textContent = formatCurrency(chequeAmount);
+      document.getElementById("bpAmount").textContent = formatCurrency(bpAmount);
+      document.getElementById("tenPercentCheque").textContent = formatCurrency(tenPercentCheque);
+
+      document.getElementById("summaryPlot").textContent = "Plot No.: " + plotNo;
+      document.getElementById("summaryDimension").textContent = "Dimension: " + dimension;
+      document.getElementById("summaryArea").textContent = "Area: " + (area || 0) + " Sq. Yd.";
+      document.getElementById("summaryRates").textContent =
+        "Total Expense: ₹" + dealRate.toLocaleString("en-IN") +
+        " | Cheque1: ₹" + chequeRate.toLocaleString("en-IN") +
+        " | Construction Cost: ₹" + bpRate.toLocaleString("en-IN") + " per Sq. Yd.";
+
+      document.getElementById("summaryCheck").textContent =
+        "Construction Cost Calculation: ₹" + dealRate.toLocaleString("en-IN") +
+        " - ₹" + chequeRate.toLocaleString("en-IN") +
+        " = ₹" + bpRate.toLocaleString("en-IN") + " per Sq. Yd.";
+
+      const noteBox = document.getElementById("noteBox");
+
+      if (document.getElementById("plotNo").value && !findPlotDetails(parseInt(document.getElementById("plotNo").value, 10))){
+        noteBox.textContent = "Plot number not found in saved range list.";
+        noteBox.className = "note warn";
+      } else if ((dealRate - chequeRate) < 0){
+        noteBox.textContent = "Warning: Cheque1 rate is more than the Total Expense, so Construction Cost cannot be negative.";
+        noteBox.className = "note warn";
+      } else if (document.getElementById("plotNo").value){
+        noteBox.textContent = "Plot details picked automatically and Construction Cost calculated successfully.";
+        noteBox.className = "note success";
+      } else {
+        noteBox.textContent = "Enter values and Construction Cost will auto-calculate from Total Expense - Cheque1 Rate.";
+        noteBox.className = "note";
+      }
+
+      saveData();
+    }
+
+    function resetForm(){
+      ids.forEach(id => document.getElementById(id).value = "");
+      document.getElementById("bpRate").value = "";
+      document.getElementById("totalAmount").textContent = "₹0";
+      document.getElementById("chequeAmount").textContent = "₹0";
+      document.getElementById("bpAmount").textContent = "₹0";
+      document.getElementById("tenPercentCheque").textContent = "₹0";
+      document.getElementById("summaryPlot").textContent = "Plot No.: —";
+      document.getElementById("summaryDimension").textContent = "Dimension: —";
+      document.getElementById("summaryArea").textContent = "Area: —";
+      document.getElementById("summaryRates").textContent = "Rates: —";
+      document.getElementById("summaryCheck").textContent = "Construction Cost Calculation: —";
+      document.getElementById("noteBox").textContent = "Enter values and Construction Cost will auto-calculate from Total Expense - Cheque1 Rate.";
+      document.getElementById("noteBox").className = "note";
+      localStorage.removeItem("agamPlotCalc");
+    }
+
+
+    function getCurrentDealRecord(){
+      const plotNo = document.getElementById("plotNo").value.trim() || "";
+      const dimension = document.getElementById("dimension").value.trim() || "";
+      const area = getNum("area");
+      const totalExpense = getNum("dealRate");
+      const chequeRate = getNum("chequeRate");
+      const constructionCost = Math.max(totalExpense - chequeRate, 0);
+      const totalAmount = area * totalExpense;
+      const chequeAmount = area * chequeRate;
+      const constructionCostAmount = area * constructionCost;
+      const tenPercentCheque = chequeAmount * 0.10;
+      return {
+        savedAt: new Date().toLocaleString("en-IN"),
+        plotNo,
+        dimension,
+        area,
+        totalExpense,
+        chequeRate,
+        constructionCost,
+        totalAmount,
+        chequeAmount,
+        constructionCostAmount,
+        tenPercentCheque
+      };
+    }
+
+    function getSavedDeals(){
+      try{
+        return JSON.parse(localStorage.getItem(SAVED_DEALS_KEY) || "[]");
+      }catch(e){
+        return [];
+      }
+    }
+
+    function setSavedDeals(deals){
+      localStorage.setItem(SAVED_DEALS_KEY, JSON.stringify(deals));
+    }
+
+    function renderSavedDeals(){
+      const body = document.getElementById("savedDealsBody");
+      if (!body) return;
+      const deals = getSavedDeals();
+      if (!deals.length){
+        body.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#5f6b85">No saved deals yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = deals.map((deal, index) => `
+        <tr>
+          <td>${deal.savedAt || ""}</td>
+          <td>${deal.plotNo || ""}</td>
+          <td>${deal.dimension || ""}</td>
+          <td>${deal.area || 0}</td>
+          <td>₹${Number(deal.totalExpense || 0).toLocaleString("en-IN")}</td>
+          <td>₹${Number(deal.chequeRate || 0).toLocaleString("en-IN")}</td>
+          <td>₹${Number(deal.constructionCost || 0).toLocaleString("en-IN")}</td>
+          <td>${formatCurrency(Number(deal.totalAmount || 0))}</td>
+          <td>${formatCurrency(Number(deal.chequeAmount || 0))}</td>
+          <td>${formatCurrency(Number(deal.constructionCostAmount || 0))}</td>
+          <td>${formatCurrency(Number(deal.tenPercentCheque || 0))}</td>
+          <td><button class="secondary small-btn" onclick="deleteSavedDeal(${index})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function saveDealRecord(){
+      const plotNo = document.getElementById("plotNo").value.trim();
+      const area = getNum("area");
+      const totalExpense = getNum("dealRate");
+      if (!plotNo && !area && !totalExpense){
+        const noteBox = document.getElementById("noteBox");
+        noteBox.textContent = "Enter deal values before saving data.";
+        noteBox.className = "note warn";
+        return;
+      }
+      const deals = getSavedDeals();
+      deals.unshift(getCurrentDealRecord());
+      setSavedDeals(deals);
+      renderSavedDeals();
+      const noteBox = document.getElementById("noteBox");
+      noteBox.textContent = "Deal saved successfully.";
+      noteBox.className = "note success";
+    }
+
+    function deleteSavedDeal(index){
+      const deals = getSavedDeals();
+      deals.splice(index, 1);
+      setSavedDeals(deals);
+      renderSavedDeals();
+    }
+
+    function clearSavedDeals(){
+      localStorage.removeItem(SAVED_DEALS_KEY);
+      renderSavedDeals();
+      const noteBox = document.getElementById("noteBox");
+      noteBox.textContent = "All saved deal data cleared.";
+      noteBox.className = "note warn";
+    }
+
+    function exportDealsToExcel(){
+      const deals = getSavedDeals();
+      if (!deals.length){
+        const noteBox = document.getElementById("noteBox");
+        noteBox.textContent = "No saved deals available for Excel export.";
+        noteBox.className = "note warn";
+        return;
+      }
+      const exportRows = deals.map((deal, i) => ({
+        "Sr No": i + 1,
+        "Saved At": deal.savedAt || "",
+        "Plot No": deal.plotNo || "",
+        "Dimension": deal.dimension || "",
+        "Area (Sq. Yd.)": Number(deal.area || 0),
+        "Total Expense / Sq. Yd.": Number(deal.totalExpense || 0),
+        "Cheque1 / Sq. Yd.": Number(deal.chequeRate || 0),
+        "Construction Cost / Sq. Yd.": Number(deal.constructionCost || 0),
+        "Total Amount": Number(deal.totalAmount || 0),
+        "Cheque1 Amount": Number(deal.chequeAmount || 0),
+        "Construction Cost Amount": Number(deal.constructionCostAmount || 0),
+        "10% of Cheque1": Number(deal.tenPercentCheque || 0)
+      }));
+      const worksheet = XLSX.utils.json_to_sheet(exportRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Saved Deals");
+      XLSX.writeFile(workbook, "agam-properties-saved-deals.xlsx");
+      const noteBox = document.getElementById("noteBox");
+      noteBox.textContent = "Excel exported successfully.";
+      noteBox.className = "note success";
+    }
+
+    function fillExample(){
+      document.getElementById("plotNo").value = "51";
+      autoFillPlotDetails();
+      document.getElementById("dealRate").value = "34000";
+      document.getElementById("chequeRate").value = "18000";
+      calculate();
+    }
+
+    document.getElementById("plotNo").addEventListener("input", () => {
+      autoFillPlotDetails();
+      calculate();
+    });
+
+    document.getElementById("dealRate").addEventListener("input", calculate);
+    document.getElementById("chequeRate").addEventListener("input", calculate);
+    document.getElementById("area").addEventListener("input", calculate);
+
+    loadData();
+
+    if (document.getElementById("plotNo").value) {
+      autoFillPlotDetails();
+    }
+
+    renderSavedDeals();
+    calculate();
+  </script>
+</body>
+</html>
